@@ -1,0 +1,67 @@
+[project]
+name = "lab1-exo2"
+version = "0.1.0"
+description = "Pipeline automatisé d'ingestion et de traitement de livres numériques"
+readme = "README.md"
+
+# IMPORTANT :
+# TTS (Coqui) et plusieurs libs IA ne supportent pas encore bien Python 3.12+
+# apache-airflow est également mieux supporté sur Python 3.11
+requires-python = ">=3.11,<3.12"
+
+dependencies = [
+
+    # =======================================================
+    # Parsing des livres
+    # =======================================================
+
+    # Extraction structurée depuis PDF
+    "docling",
+
+    # Intégration Docling + LangChain
+    "langchain-docling",
+
+    # Framework LLM / pipelines
+    "langchain",
+
+    # Lecture EPUB
+    "ebooklib",
+
+    # Nettoyage HTML EPUB
+    "beautifulsoup4",
+
+    # =======================================================
+    # LLM local avec Ollama
+    # =======================================================
+
+    "ollama",
+
+    # =======================================================
+    # Synthèse vocale
+    # =======================================================
+
+    # POURQUOI gTTS et pas Coqui TTS ?
+    # Coqui TTS (TTS>=0.22) impose pandas>=1.4,<2.0
+    # langchain-docling impose pandas>=2.1.4
+    # Ces deux contraintes sont incompatibles : uv lock échoue.
+    # gTTS (Google Text-to-Speech) n'a aucune dépendance pandas
+    # et s'installe sans conflit. Il génère des fichiers .mp3
+    # à la place des .wav, et nécessite une connexion internet.
+    "gtts",
+
+    # =======================================================
+    # Apache Airflow
+    # =======================================================
+
+    "apache-airflow>=2.9,<3.0",
+
+]
+
+# =======================================================
+# Restriction d'environnement uv
+# =======================================================
+# On limite la résolution à Windows pour éviter que uv
+# essaie de résoudre les dépendances pour macOS/Linux
+# (ce qui échouait à cause du lock file généré sur Mac).
+[tool.uv]
+environments = ["sys_platform == 'win32'"]
